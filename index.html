@@ -404,10 +404,9 @@ function rSet(){
   else{
     h=`<div class="card"><div class="sl">Who Owes Whom</div>`;
     txns.forEach(t=>{
-      const ul=UPI[t.to]?`upi://pay?pa=${UPI[t.to]}&pn=${encodeURIComponent(t.to)}&am=${t.amount}&cu=INR&tn=Flat+Expense`:'';
-      const upiBtn=UPI[t.to]?`<a href="${ul}" class="upi-btn">⚡ Pay via UPI</a>`:`<span style="font-size:11px;color:var(--txt3);padding:5px 2px">No UPI ID for ${t.to} yet</span>`;
+      const upiBtn='';
       h+=`<div class="si si-border">${av(t.from,false)}<div style="flex:1;font-size:13px"><strong>${t.from}</strong> owes <strong>${t.to}</strong></div><div class="sa">${fmt(t.amount)}</div></div>
-<div class="settle-actions">${upiBtn}<button class="mk-btn" onclick="markS('${t.from}','${t.to}')">✓ Mark settled</button></div>`;
+<div class="settle-actions"><button class="mk-btn" onclick="markS('${t.from}','${t.to}')">✓ Mark settled</button></div>`;
     });
     h+='</div>';
   }
@@ -472,6 +471,21 @@ window.markS = async (from,to) => {
     catch{toast('Error. Check connection.');}
   }
   }); // end askPin
+};
+
+window.copyUPI = (upiId, name) => {
+  navigator.clipboard.writeText(upiId).then(()=>{
+    toast('Copied ' + name + '\'s UPI: ' + upiId + ' ✓');
+  }).catch(()=>{
+    // fallback
+    const el = document.createElement('textarea');
+    el.value = upiId;
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+    toast('Copied ' + name + '\'s UPI: ' + upiId + ' ✓');
+  });
 };
 
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
