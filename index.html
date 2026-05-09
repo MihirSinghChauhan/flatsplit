@@ -94,6 +94,23 @@ select.fi{cursor:pointer}
 .empty p{font-size:13px;line-height:1.5}
 .spinner{width:28px;height:28px;border:2px solid var(--border2);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 12px}
 @keyframes spin{to{transform:rotate(360deg)}}
+
+.pin-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.pin-box{background:var(--card);border-radius:20px;padding:28px 24px;width:300px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.2)}
+.pin-title{font-size:15px;font-weight:600;color:var(--txt);margin-bottom:4px}
+.pin-sub{font-size:12px;color:var(--txt3);margin-bottom:20px}
+.pin-dots{display:flex;justify-content:center;gap:12px;margin-bottom:20px}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--border2);background:none;transition:all .15s}
+.pin-dot.filled{background:var(--green);border-color:var(--green)}
+.pin-dot.error{background:var(--red);border-color:var(--red)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.pin-key{padding:14px;border-radius:12px;border:1px solid var(--border);background:var(--bg);font-size:18px;font-weight:500;color:var(--txt);cursor:pointer;transition:all .15s;font-family:var(--mono)}
+.pin-key:hover{background:var(--green-bg);border-color:var(--green)}
+.pin-key:active{transform:scale(.94)}
+.pin-del{font-size:14px}
+.pin-cancel-btn{width:100%;padding:10px;background:none;border:1px solid var(--border2);border-radius:var(--rm);font-size:13px;color:var(--txt2);cursor:pointer;font-family:var(--font)}
+.pin-who{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:16px}
+.pin-error{font-size:12px;color:var(--red);margin-top:8px;min-height:16px}
 </style>
 </head>
 <body>
@@ -155,6 +172,53 @@ select.fi{cursor:pointer}
     <button class="btn-cancel" onclick="closeModal()">Cancel</button>
   </div>
 </div>
+
+<!-- Who are you modal -->
+<div class="pin-ov" id="who-ov">
+  <div class="pin-box">
+    <div class="pin-title">👋 Who are you?</div>
+    <div class="pin-sub">Select your name to continue</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button class="pin-key" style="font-size:14px;padding:14px" onclick="selectUser('Mihir')">Mihir</button>
+      <button class="pin-key" style="font-size:14px;padding:14px" onclick="selectUser('Navneet')">Navneet</button>
+      <button class="pin-key" style="font-size:14px;padding:14px" onclick="selectUser('Alok')">Alok</button>
+      <button class="pin-key" style="font-size:14px;padding:14px" onclick="selectUser('Gaurav')">Gaurav</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN modal -->
+<div class="pin-ov" id="pin-ov" style="display:none">
+  <div class="pin-box">
+    <div class="pin-who"><div class="av" id="pin-av"></div><div>
+      <div class="pin-title" id="pin-title">Enter your PIN</div>
+      <div class="pin-sub" id="pin-sub">Confirm it's really you</div>
+    </div></div>
+    <div class="pin-dots">
+      <div class="pin-dot" id="pd0"></div>
+      <div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div>
+      <div class="pin-dot" id="pd3"></div>
+    </div>
+    <div class="pin-pad">
+      <button class="pin-key" onclick="pinKey('1')">1</button>
+      <button class="pin-key" onclick="pinKey('2')">2</button>
+      <button class="pin-key" onclick="pinKey('3')">3</button>
+      <button class="pin-key" onclick="pinKey('4')">4</button>
+      <button class="pin-key" onclick="pinKey('5')">5</button>
+      <button class="pin-key" onclick="pinKey('6')">6</button>
+      <button class="pin-key" onclick="pinKey('7')">7</button>
+      <button class="pin-key" onclick="pinKey('8')">8</button>
+      <button class="pin-key" onclick="pinKey('9')">9</button>
+      <button class="pin-key" onclick="pinKey('')"></button>
+      <button class="pin-key" onclick="pinKey('0')">0</button>
+      <button class="pin-key pin-del" onclick="pinDel()">⌫</button>
+    </div>
+    <div class="pin-error" id="pin-error"></div>
+    <button class="pin-cancel-btn" onclick="pinCancel()" style="margin-top:8px">Cancel</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script type="module">
@@ -180,11 +244,91 @@ const AVC = {Mihir:'aM',Navneet:'aN',Alok:'aA',Gaurav:'aG'};
 const INI = {Mihir:'MI',Navneet:'NA',Alok:'AL',Gaurav:'GA'};
 const CATS = {rent:'🏠 Rent',grocery:'🛒 Groceries',electric:'⚡ Electricity',gas:'🔥 Gas',emi:'📦 EMI',other:'• Other'};
 const CPILL = {rent:'pr',grocery:'pg2',electric:'pe',gas:'pga',emi:'pem',other:'pot'};
-const UPI = {Mihir:'mihir@upi',Navneet:'navneet@upi',Alok:'alok@upi',Gaurav:'gaurav@upi'};
+const UPI = {Mihir:'mihirplaness@okaxis',Navneet:'jhanavneet410@okaxis',Alok:'alok2472360-4@okhdfcbank',Gaurav:''};
 
 let exps = [];
 let cur = 'dash';
 let sel = {Mihir:true,Navneet:true,Alok:true,Gaurav:true};
+
+
+// ── PIN & USER SYSTEM ──────────────────────────────
+const PINS = {Mihir:'3627',Navneet:'0658',Alok:'9108',Gaurav:'6985'};
+let currentUser = null;
+let pinBuffer = '';
+let pinCallback = null;
+
+window.selectUser = (name) => {
+  currentUser = name;
+  document.getElementById('who-ov').style.display = 'none';
+  // Update header to show who is logged in
+  document.getElementById('mbadge').textContent = name.toUpperCase();
+  toast('Welcome, ' + name + '! 👋');
+  render();
+};
+
+window.pinKey = (num) => {
+  if(pinBuffer.length >= 4) return;
+  pinBuffer += num;
+  updatePinDots();
+  if(pinBuffer.length === 4) {
+    setTimeout(checkPin, 100);
+  }
+};
+
+window.pinDel = () => {
+  pinBuffer = pinBuffer.slice(0,-1);
+  updatePinDots();
+  document.getElementById('pin-error').textContent = '';
+};
+
+function updatePinDots(err) {
+  for(let i=0;i<4;i++){
+    const d = document.getElementById('pd'+i);
+    d.className = 'pin-dot';
+    if(err) d.classList.add('error');
+    else if(i < pinBuffer.length) d.classList.add('filled');
+  }
+}
+
+function checkPin() {
+  if(pinBuffer === PINS[currentUser]) {
+    document.getElementById('pin-ov').style.display = 'none';
+    pinBuffer = '';
+    updatePinDots();
+    document.getElementById('pin-error').textContent = '';
+    if(pinCallback) { pinCallback(); pinCallback = null; }
+  } else {
+    updatePinDots(true);
+    document.getElementById('pin-error').textContent = 'Wrong PIN. Try again.';
+    setTimeout(() => {
+      pinBuffer = '';
+      updatePinDots();
+      document.getElementById('pin-error').textContent = '';
+    }, 1000);
+  }
+}
+
+window.pinCancel = () => {
+  document.getElementById('pin-ov').style.display = 'none';
+  pinBuffer = '';
+  pinCallback = null;
+  updatePinDots();
+};
+
+function askPin(action) {
+  pinBuffer = '';
+  updatePinDots();
+  document.getElementById('pin-error').textContent = '';
+  // Set avatar and name in PIN modal
+  const avEl = document.getElementById('pin-av');
+  avEl.className = 'av ' + AVC[currentUser];
+  avEl.textContent = INI[currentUser];
+  document.getElementById('pin-title').textContent = 'Enter your PIN';
+  document.getElementById('pin-sub').textContent = 'Last 4 digits of your number';
+  pinCallback = action;
+  document.getElementById('pin-ov').style.display = 'flex';
+}
+// ───────────────────────────────────────────────────
 
 onValue(expRef, (snapshot) => {
   const data = snapshot.val();
@@ -260,9 +404,10 @@ function rSet(){
   else{
     h=`<div class="card"><div class="sl">Who Owes Whom</div>`;
     txns.forEach(t=>{
-      const ul=`upi://pay?pa=${UPI[t.to]}&pn=${encodeURIComponent(t.to)}&am=${t.amount}&cu=INR&tn=Flat+Expense`;
+      const ul=UPI[t.to]?`upi://pay?pa=${UPI[t.to]}&pn=${encodeURIComponent(t.to)}&am=${t.amount}&cu=INR&tn=Flat+Expense`:'';
+      const upiBtn=UPI[t.to]?`<a href="${ul}" class="upi-btn">⚡ Pay via UPI</a>`:`<span style="font-size:11px;color:var(--txt3);padding:5px 2px">No UPI ID for ${t.to} yet</span>`;
       h+=`<div class="si si-border">${av(t.from,false)}<div style="flex:1;font-size:13px"><strong>${t.from}</strong> owes <strong>${t.to}</strong></div><div class="sa">${fmt(t.amount)}</div></div>
-<div class="settle-actions"><a href="${ul}" class="upi-btn">⚡ Pay via UPI</a><button class="mk-btn" onclick="markS('${t.from}','${t.to}')">✓ Mark settled</button></div>`;
+<div class="settle-actions">${upiBtn}<button class="mk-btn" onclick="markS('${t.from}','${t.to}')">✓ Mark settled</button></div>`;
     });
     h+='</div>';
   }
@@ -303,19 +448,30 @@ window.save = async () => {
   if(!d){toast('Enter a description');return;}
   if(!a||a<=0){toast('Enter a valid amount');return;}
   if(!sp.length){toast('Select at least one member');return;}
+  // Only the person who paid can add the expense
+  if(currentUser !== b){toast('You can only add expenses paid by YOU! 🔒');return;}
+  askPin(async () => {
   try{
     await push(expRef,{desc:d,amount:a,cat:c,by:b,split:sp,date:new Date().toISOString().slice(0,10),s:{}});
     window.closeModal();toast('Expense added ✓');
   }catch{toast('Error saving. Check connection.');}
+  }); // end askPin
 };
 
 window.markS = async (from,to) => {
+  // Only the person who owes (from) can mark their own payment
+  if(currentUser !== from) {
+    toast('Only ' + from + ' can mark their own payment! 🔒');
+    return;
+  }
+  askPin(async () => {
   const updates={};
   exps.forEach(e=>{if(e.by===to&&e.split.includes(from)&&!(e.s&&e.s[from]))updates[`expenses/${e.fbId}/s/${from}`]=true;});
   if(Object.keys(updates).length){
     try{await update(ref(db),updates);toast(`${from} → ${to} settled ✓`);}
     catch{toast('Error. Check connection.');}
   }
+  }); // end askPin
 };
 
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
